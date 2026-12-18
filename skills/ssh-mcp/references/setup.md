@@ -4,11 +4,9 @@ Use this when a user wants to install, update, move, remove, or fix the server. 
 
 ## The short path (recommend this first)
 
-1. **Install.** Ask the user to run the one-liner for their system in their own terminal:
-   - Windows PowerShell: `irm https://raw.githubusercontent.com/anand34577/ssh-mcp/main/install.ps1 | iex`
-   - macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/anand34577/ssh-mcp/main/install.sh | sh`
+1. **Install.** Point the user to the *Install* section of the project's README on GitHub (`anand34577/ssh-mcp`) and let them run the installer for their system (`install.ps1` on Windows, `install.sh` on macOS / Linux) in their own terminal. Never run the installer for them. Users who prefer can download the release binary and its `.sha256` file by hand from the GitHub Releases page instead.
 
-   It downloads the right binary, verifies its SHA-256 checksum, installs per user (no admin rights), and starts the setup.
+   The installer downloads the right binary, verifies its SHA-256 checksum, installs per user (no admin rights), and starts the setup.
 2. **Setup.** The interactive `ssh-mcp-server setup` asks for the address (`user@host[:port]`), sign-in method (key file or password), access level (full or look-only), confirms the host-key fingerprint with the user, tests the sign-in, and connects detected AI apps. The user must answer it themselves: it reads hidden password input and fingerprint confirmations from their terminal. Don't try to drive it through a non-interactive tool.
 3. **Restart the AI app**, then call `ssh_list_servers`.
 
@@ -77,13 +75,13 @@ ssh-keygen -lf ~/.ssh/known_hosts
 
 Every server has `protectSystem` on unless its entry says `"protectSystem": false`. While it is on, the server refuses:
 
-- recursive deletes of `/`, system folders (`/etc`, `/usr`, `/var`, `/boot`, ...), or home folders (`rm -rf /`, `rm -rf ~`, `find / -delete`)
+- recursive deletes of `/`, system folders (`/etc`, `/usr`, `/var`, `/boot`, ...), or home folders (for example a recursive remove or `find -delete` aimed at the root, `~`, or `/etc`)
 - recursive `chmod`, `chown`, or `chgrp` on those folders, and `mv` of them
-- formatting or overwriting disks (`mkfs`, `wipefs`, `dd of=/dev/sda`, `> /dev/sda`, `shred /dev/...`)
+- formatting, wiping, or raw-writing whole disks and disk devices
 - `shutdown`, `reboot`, `poweroff`, `halt`, `init 0`/`6`, `systemctl reboot` and similar, and fork bombs
 - SFTP changes to `/etc/passwd`, `/etc/shadow`, `/etc/group`, `/etc/gshadow`, `/etc/sudoers`, `/etc/fstab`, writes inside `/boot`, `/dev`, `/proc`, `/sys`, and deleting or renaming system or home folders
 
-It looks through `sudo`, `env`, `sh -c`, quotes, and `;`, `&&`, `|` chains. Everyday commands such as `rm -rf /tmp/build` or `systemctl restart nginx` are not affected.
+It also catches these when they are wrapped in privilege prefixes, nested shells, quotes, or command chains. Everyday commands such as removing a build folder under `/tmp` or `systemctl restart nginx` are not affected.
 
 **Turning it off is the user's decision, never yours.** Only help when the user explicitly asks to turn it off. Then:
 
@@ -101,7 +99,7 @@ Generic `mcpServers` JSON (Claude Desktop, Cursor, Windsurf, Gemini CLI):
 { "mcpServers": { "ssh": {
   "command": "/home/me/.local/bin/ssh-mcp-server",
   "args": ["-config", "/home/me/.config/ssh-mcp/servers.json"],
-  "env": { "SSH_MCP_STAGING_PASSWORD": "entered by the user" }
+  "env": { "SSH_MCP_STAGING_PASSWORD": "YOUR_PASSWORD_HERE" }
 } } }
 ```
 
